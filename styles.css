@@ -291,6 +291,91 @@
 	border: 0;
 }
 
+/* Search ------------------------------------------------------------------ */
+
+.cbp-block .cbp-toolbar .cbp-search-toggle.is-active,
+.cbp-live-wrapper .cbp-toolbar .cbp-search-toggle.is-active {
+	background-color: var(--background-modifier-hover);
+	color: var(--interactive-accent);
+}
+
+.cbp-search-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	flex: 1 0 100%;
+	gap: var(--size-4-1);
+	min-width: 0;
+	padding-top: var(--size-4-1);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.cbp-search-bar[hidden] {
+	display: none;
+}
+
+.cbp-block .cbp-search-input,
+.cbp-live-wrapper .cbp-search-input {
+	box-sizing: border-box;
+	flex: 1 1 8em;
+	min-width: 0;
+	height: 28px;
+	padding: 0 var(--size-4-2);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: calc(var(--cbp-radius) - 4px);
+	background-color: var(--background-modifier-form-field);
+	color: var(--text-normal);
+	font-family: var(--font-interface);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.2;
+}
+
+.cbp-block .cbp-search-input:focus,
+.cbp-live-wrapper .cbp-search-input:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: none;
+	outline: none;
+}
+
+.cbp-search-count {
+	flex: none;
+	min-width: 3ch;
+	padding: 0 var(--size-4-1);
+	color: var(--text-muted);
+	font-family: var(--font-interface);
+	font-size: var(--font-ui-smaller);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.cbp-search-count.is-empty {
+	color: var(--text-error);
+}
+
+:where(.cbp-search-bar) .cbp-icon-button {
+	flex: none;
+	width: 28px;
+	height: 28px;
+}
+
+.cbp-block .cbp-toolbar .cbp-icon-button:disabled,
+.cbp-live-wrapper .cbp-toolbar .cbp-icon-button:disabled {
+	opacity: 0.4;
+	cursor: default;
+	background-color: transparent;
+}
+
+::highlight(cbp-search) {
+	background-color: var(--text-highlight-bg, rgba(255, 208, 0, 0.35));
+}
+
+::highlight(cbp-search-active) {
+	background-color: var(--interactive-accent, rgba(138, 92, 245, 0.45));
+	color: var(--text-on-accent, inherit);
+}
+
 /* Code area --------------------------------------------------------------- */
 
 .cbp-code-area {
