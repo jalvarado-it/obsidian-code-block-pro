@@ -13,7 +13,7 @@ import {
 import { isIgnoredLanguage } from './language';
 import { DEFAULT_SETTINGS } from './settings';
 import type { CodeBlockProSettings } from './settings';
-import { createToolbar } from './toolbar';
+import { clearToolbarSearch, createToolbar } from './toolbar';
 
 const PREFIX = 'cbp';
 const LIVE_PREVIEW_CLASS = `${PREFIX}-live-preview`;
@@ -136,6 +136,9 @@ export function createLivePreviewExtension(
 			}
 
 			destroy(): void {
+				this.view.dom
+					.querySelectorAll<HTMLElement>(`.${PREFIX}-toolbar`)
+					.forEach(clearToolbarSearch);
 				this.view.dom.classList.remove(LIVE_PREVIEW_CLASS);
 				this.view.dom.classList.remove(LINE_NUMBERS_CLASS);
 				onViewChange?.(this.view, false);
@@ -422,7 +425,7 @@ class CodeBlockToolbarWidget extends WidgetType {
 		);
 	}
 
-	toDOM(): HTMLElement {
+	toDOM(view: EditorView): HTMLElement {
 		const wrapper = createDiv({ cls: `${PREFIX}-live-wrapper` });
 		const rawCode = this.block.doc.sliceString(this.block.from, this.block.to);
 		const codeText = this.block.prefix
@@ -436,6 +439,7 @@ class CodeBlockToolbarWidget extends WidgetType {
 			language: this.block.language,
 			codeText,
 			title: this.block.title,
+			getSearchRoots: () => this.getSearchRoots(view),
 		});
 
 		if (!toolbar) {
@@ -444,6 +448,54 @@ class CodeBlockToolbarWidget extends WidgetType {
 
 		wrapper.appendChild(toolbar);
 		return wrapper;
+	}
+
+	destroy(dom: HTMLElement): void {
+		clearToolbarSearch(dom);
+	}
+
+	private getSearchRoots(view: EditorView): HTMLElement[] {
+		const { doc } = view.state;
+		const clampedFrom = Math.min(this.block.from, doc.length);
+		const clampedTo = Math.min(this.block.to, doc.length);
+		const rangeFrom = Math.max(clampedFrom, view.viewport.from);
+		const rangeTo = Math.min(clampedTo, view.viewport.to);
+		if (clampedFrom >= clampedTo || rangeFrom > rangeTo) {
+			return [];
+		}
+
+		const startLine = doc.lineAt(rangeFrom).number;
+		const endLine = doc.lineAt(rangeTo).number;
+		const roots: HTMLElement[] = [];
+		const seen = new Set<HTMLElement>();
+
+		for (let lineNumber = startLine; lineNumber <= endLine; lineNumber++) {
+			const pos = Math.max(doc.line(lineNumber).from, view.viewport.from);
+			const cmLine = resolveLineElement(view, pos);
+			if (cmLine && !seen.has(cmLine)) {
+				seen.add(cmLine);
+				roots.push(cmLine);
+			}
+		}
+
+		return roots;
+	}
+}
+
+function resolveLineElement(view: EditorView, pos: number): HTMLElement | null {
+	try {
+		const { node, offset } = view.domAtPos(pos);
+		if (node === view.contentDOM) {
+			const child = node.childNodes[offset];
+			return child?.instanceOf(HTMLElement) && child.classList.contains('cm-line')
+				? child
+				: null;
+		}
+
+		const element = node.instanceOf(HTMLElement) ? node : node.parentElement;
+		return element?.closest<HTMLElement>('.cm-line') ?? null;
+	} catch {
+		return null;
 	}
 }
 
